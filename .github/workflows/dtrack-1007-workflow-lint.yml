@@ -1,0 +1,42 @@
+name: Dependency-Track 1007 upstream workflow lint
+'on':
+  push:
+    branches:
+    - preflight/dependency-track-1007
+    paths:
+    - .github/workflows/dtrack-1007-workflow-lint.yml
+permissions: {}
+env:
+  CONTRIBUTION_SHA: 29ab8b16582a8d8060ac9970fcbcd5a2cc082f45
+  UPSTREAM_SHA: a992a79f4036d91e7a83973d5671ebe4128d2481
+jobs:
+  lint-gha:
+    name: Lint GitHub Actions
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        ref: ${{ env.CONTRIBUTION_SHA }}
+        fetch-depth: 2
+    - name: Verify contribution SHA and upstream merge base
+      shell: bash
+      run: 'set -euo pipefail
+
+        test "$(git rev-parse HEAD)" = "$CONTRIBUTION_SHA"
+
+        test "$(git rev-parse HEAD^)" = "$UPSTREAM_SHA"
+
+        printf ''Contribution SHA: %s\nUpstream main SHA: %s\n'' "$CONTRIBUTION_SHA" "$UPSTREAM_SHA"
+
+        printf ''Verified: exact contribution tree is the fast-forward merge result.\n''
+
+        uname -sm'
+    - name: Run zizmor
+      uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
